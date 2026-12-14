@@ -1,0 +1,24 @@
+name: Candidate tests
+on:
+  push:
+    branches: ['tmp/ci-*']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Configure authentication
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p ~/.config/changelog-maker
+          node -e 'require("fs").writeFileSync(process.env.HOME + "/.config/changelog-maker/config.json", JSON.stringify({user: "nodejs", token: process.env.GH_TOKEN}))'
+      - run: npm install --no-progress
+      - run: npm run test:ci
